@@ -1,7 +1,16 @@
 {
   "brand": {
     "name": "Vigía",
-    "tagline": "Trazabilidad de materiales de construcción"
+    "tagline": "Trazabilidad de materiales de construcción",
+    "menuTagline": "CONSTRUYE CON VISIÓN",
+    "sloganLine1": "Materiales en movimiento.",
+    "sloganLine2": "Obras bajo control.",
+    "sloganFooter": "Vigía | Plataforma de trazabilidad para construcción y logística."
+  },
+  "footer": {
+    "legalLabel": "Información legal",
+    "terms": "Términos y condiciones",
+    "privacy": "Política de privacidad y seguridad"
   },
   "nav": {
     "home": "Inicio",
@@ -16,7 +25,11 @@
     "settings": "Configuración",
     "more": "Más",
     "roleSelector": "Rol activo:",
-    "language": "Idioma"
+    "language": "Idioma",
+    "signOut": "Cerrar sesión",
+    "signIn": "Iniciar sesión",
+    "signUp": "Registrarse",
+    "welcome": "Bienvenido, {name}"
   },
   "roles": {
     "ADMIN": "Supervisor (Admin)",
@@ -70,9 +83,12 @@
       "new": "Definir geocerca",
       "typeLabel": "Tipo de predio",
       "siteLabel": "Predio",
+      "sitePlaceholder": "Selecciona un predio",
       "nameLabel": "Nombre de la geocerca",
       "namePlaceholder": "Ej. Geocerca Almacén Lurín",
       "radiusLabel": "Radio (metros)",
+      "radiusRangeHint": "Radio de 10 a 50 000 metros. Cubre todo el predio.",
+      "radiusMeters": "Radio: {radius} metros",
       "centerLabel": "Ubicación del centro",
       "centerSelected": "Centro fijado en: {lat}, {lng}",
       "centerNotSelected": "Haz clic en el mapa para ubicar el centro de la geocerca.",
@@ -89,21 +105,40 @@
       "legend": {
         "warehouse": "Geocerca de almacén",
         "jobSite": "Geocerca de obra",
+        "warehouseSummary": "Almacenes (Azul)",
+        "jobSiteSummary": "Obras (Ámbar)",
+        "preview": "Vista previa",
         "selected": "Centro seleccionado"
-      }
+      },
+      "warehouseCode": "Código del almacén",
+      "warehouseCodeHint": "Ingresa un código estable para tu almacén. Usa su nombre como nombre de la geocerca debajo. Reutiliza el mismo código para identificar este predio.",
+      "noProjects": "No hay obras en el catalogo real. Coordina su registro antes de definir una geocerca de obra.",
+      "defaultName": "Geocerca {name}"
     },
     "errors": {
       "plateRequired": "Ingresa la placa de la unidad.",
-      "capacityInvalid": "Ingresa una capacidad mayor a 0 toneladas.",
+      "capacityInvalid": "La capacidad debe estar entre 0.01 y 150 toneladas.",
       "plateDuplicate": "Ya existe una unidad registrada con la placa {plate}.",
       "deviceAlreadyAssigned": "El dispositivo {deviceId} ya está vinculado a la unidad {plate}. Ingresa otro dispositivo.",
       "siteAlreadyHasGeofence": "Este predio ya tiene una geocerca definida.",
       "nameRequired": "Ingresa el nombre de la geocerca.",
       "siteRequired": "Selecciona el predio.",
-      "radiusInvalid": "Ingresa un radio válido entre 10 y 5000 metros.",
+      "radiusInvalid": "Radio de 10 a 50 000 metros. Cubre todo el predio.",
       "centerRequired": "Selecciona un punto en el mapa para ubicar la geocerca.",
       "deviceRequired": "Ingresa el ID del dispositivo GPS.",
-      "networkError": "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo."
+      "networkError": "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
+      "plateInvalid": "Usa de 5 a 12 letras/dígitos con guiones separadores opcionales.",
+      "vehicleDetailsInvalid": "Marca y modelo son obligatorios, hasta 100 caracteres cada uno.",
+      "deviceInvalid": "Ingresa un identificador GPS de 1 a 64 caracteres sin caracteres de control.",
+      "anotherVehicle": "otra unidad",
+      "vehicleMissing": "No se encontró la unidad. Vuelve a la lista o reintenta.",
+      "concurrentChange": "Otra operación cambio este registro. Actualiza y reintenta.",
+      "uncertainRequest": "No se pudo confirmar la solicitud. Consulta el registro antes de reintentar.",
+      "invalidInput": "Revisa los campos obligatorios, sus longitudes y rangos permitidos.",
+      "requestFailed": "La solicitud falló. Inténtalo otra vez.",
+      "forbidden": "Tu cuenta no puede realizar esta operación.",
+      "retry": "Reintentar",
+      "vehicleSavedGpsPending": "Unidad guardada; el vínculo GPS sigue pendiente."
     }
   },
   "projects": {
@@ -473,7 +508,8 @@
     "viewAll": "Ver todos",
     "cancel": "Cancelar",
     "close": "Cerrar",
-    "loading": "Cargando datos..."
+    "loading": "Cargando datos...",
+    "loadingMap": "Cargando mapa..."
   },
   "issues": {
     "title": "Incidencias",
@@ -716,9 +752,20 @@
       "observations": "Observaciones en obra",
       "observationsPlaceholder": "Anota cualquier detalle sobre la descarga o condiciones del material...",
       "saveAction": "Confirmar y registrar",
-      "requiredFields": "Por favor completa el ID de despacho y número de guía.",
+      "requiredFields": "Selecciona un despacho en camino con guía de remisión válida.",
+      "noUpcomingArrivals": "No hay despachos en tránsito asignados a tus obras pendientes de recepción.",
+      "lockedGuideHelp": "Los datos del despacho y la guía provienen del servidor y no pueden alterarse.",
       "errorSaving": "Ocurrió un error al registrar la recepción.",
       "saved": "Recepción registrada"
+    },
+    "errors": {
+      "forbidden": "No tienes permisos para acceder o modificar la recepción de esta obra.",
+      "notFound": "La recepción solicitada no existe o no pertenece a tus obras asignadas.",
+      "invalidGuide": "La guía de remisión no coincide con la guía emitida para el despacho.",
+      "duplicateReception": "Este despacho ya tiene una recepción registrada. Actualiza la vista para ver su estado.",
+      "conflict": "La recepción cambió en el servidor o ya fue cerrada. Actualiza antes de continuar.",
+      "validation": "Revisa las cantidades recibidas y los campos obligatorios antes de continuar.",
+      "networkUncertain": "Sin respuesta del servidor. Conservamos la solicitud para que puedas reintentar sin duplicar registros."
     },
     "discrepancy": {
       "title": "Reportar discrepancia en recepción",
@@ -737,7 +784,35 @@
     },
     "evidence": {
       "galleryTitle": "Galería de evidencias fotográficas",
-      "noEvidence": "No hay fotografías adjuntas a esta recepción."
+      "noEvidence": "No hay fotografías adjuntas a esta recepción.",
+      "photoTag": "FOTO"
+    },
+    "filters": {
+      "last7days": "Últimos 7 días",
+      "today": "Hoy",
+      "month": "Este mes",
+      "all": "Todos",
+      "allProjects": "Todos los proyectos",
+      "allStatuses": "Todos los estados"
+    },
+    "a11y": {
+      "perspectiveGroup": "Perspectiva de vista de recepciones",
+      "timeFilter": "Filtrar recepciones por periodo",
+      "closeDetails": "Cerrar panel de detalle de recepción",
+      "detailsPanel": "Detalle de la recepción seleccionada",
+      "moreOptions": "Más opciones para {id}",
+      "openGallery": "Abrir galería de evidencias fotográficas",
+      "openEvidenceThumb": "Ver fotografía de evidencia {caption}",
+      "previousPage": "Página anterior",
+      "nextPage": "Página siguiente",
+      "paginationNav": "Paginación de tabla de recepciones",
+      "rowsPerPageLabel": "Filas por página",
+      "totalLabel": "Total",
+      "totalItems": "Total de ítems: {count}",
+      "sentBarLabel": "Cantidad despachada",
+      "receivedBarLabel": "Cantidad recibida",
+      "observationsCount": "{count} / 500 caracteres",
+      "discrepancyHint": "Sube al menos una fotografía e ingresa observaciones para reportar la discrepancia."
     }
   },
   "orders": {
@@ -805,6 +880,8 @@
       "reject": "Rechazar",
       "history": "Historial de la solicitud",
       "notFound": "Solicitud no encontrada.",
+      "loading": "Cargando solicitud…",
+      "loadError": "No se pudo cargar la solicitud. Actualiza los datos antes de continuar.",
       "feedbackSaved": "Solicitud actualizada a: {status}",
       "feedbackError": "No se pudo actualizar la solicitud.",
       "notes": {
@@ -812,6 +889,36 @@
         "changes": "Se solicitaron cambios",
         "rejected": "Solicitud rechazada"
       }
+    },
+    "request": {
+      "new": "Nuevo pedido de materiales",
+      "description": "Solicita materiales para una obra asignada. El almacén revisará tu pedido.",
+      "information": "Información del pedido",
+      "project": "Obra",
+      "selectProject": "Selecciona una obra",
+      "date": "Fecha del pedido",
+      "priority": "Prioridad",
+      "loading": "Cargando obras y materiales asignados…",
+      "retry": "Reintentar",
+      "empty": "No tienes obras asignadas. Contacta al administrador.",
+      "noMaterials": "Esta obra no tiene materiales disponibles para solicitar. Contacta al almacén.",
+      "material": "Material {number}",
+      "selectMaterial": "Selecciona un material",
+      "add": "Agregar material",
+      "remove": "Quitar material {number}",
+      "send": "Enviar pedido",
+      "cancel": "Cancelar",
+      "view": "Ver pedido {code}",
+      "errors": {
+        "catalog": "No se pudo cargar el catálogo. Revisa la conexión y reintenta.",
+        "invalid": "Selecciona una obra y materiales distintos con cantidades enteras positivas.",
+        "forbidden": "Ya no tienes acceso a esta obra. Recarga el catálogo o contacta al administrador.",
+        "submit": "No se pudo enviar el pedido. Revisa los datos y la conexión e inténtalo otra vez."
+      },
+      "refresh": "Actualizar pedidos",
+      "received": "Nuevos pedidos recibidos: {count}. Revisa los pedidos pendientes.",
+      "awaiting": "Pedido enviado. Pendiente de revisión del almacén.",
+      "acknowledged": "Pedido recibido por el almacén."
     }
   },
   "dispatches": {
@@ -847,7 +954,8 @@
       "IN_TRANSIT": "En tránsito",
       "NEAR_SITE": "Cerca de obra",
       "DELIVERED": "Entregado",
-      "WITH_INCIDENT": "Con incidencia"
+      "WITH_INCIDENT": "Con incidencia",
+      "CANCELLED": "Cancelado"
     },
     "priority": {
       "HIGH": "Alta",
@@ -876,6 +984,7 @@
       "observationsPlaceholder": "Agrega información adicional sobre el despacho...",
       "create": "Crear despacho",
       "validationError": "Completa los campos obligatorios (*) para continuar.",
+      "saveError": "No se pudo confirmar la creación. Revisa la lista de despachos antes de volver a enviar para evitar un duplicado.",
       "steps": {
         "information": "Información",
         "materials": "Materiales",
@@ -884,7 +993,205 @@
       }
     }
   },
+  "iam": {
+    "usernameLabel": "Usuario",
+    "usernameRequired": "El usuario es obligatorio.",
+    "passwordLabel": "Contraseña",
+    "passwordRequired": "La contraseña es obligatoria.",
+    "signIn": {
+      "title": "Iniciar sesión",
+      "subtitle": "Ingresa los datos requeridos para iniciar sesión."
+    },
+    "signUp": {
+      "title": "Crear cuenta",
+      "subtitle": "Ingresa los datos requeridos para registrarte."
+    }
+  },
+  "weighing": {
+    "title": "Pesaje neto",
+    "open": "Ver pesaje",
+    "noWeight": "Sin pesaje",
+    "back": "Volver a despachos",
+    "description": "Registra únicamente el peso neto de los materiales en kg. El almacén indica el peso esperado y la tolerancia; no se convierten unidades de materiales a kg.",
+    "review": "Requiere revisión del peso",
+    "saved": "Pesaje guardado correctamente.",
+    "loading": "Cargando despacho e historial…",
+    "reload": "Actualizar datos",
+    "missing": "El despacho no existe.",
+    "forbidden": "Tu cuenta no tiene permiso para acceder al pesaje.",
+    "loadError": "No se pudieron actualizar los datos. Si aparece la confirmación de guardado, el pesaje ya fue registrado. Actualiza para consultar el historial.",
+    "vehicleError": "No se pudo cargar o asignar el vehículo. Actualiza los datos antes de volver a intentar.",
+    "closed": "Solo se pueden registrar nuevos pesajes mientras el despacho está en preparación.",
+    "vehicle": "Vehículo",
+    "assign": "Asignar vehículo",
+    "needVehicle": "Asigna un vehículo antes de registrar el pesaje.",
+    "record": "Registrar pesaje",
+    "precision": "Completa los tres valores en kg, con un máximo de tres decimales. La tolerancia es un margen absoluto y puede ser cero.",
+    "weightKg": "Peso neto (kg)",
+    "expectedWeightKg": "Peso esperado (kg)",
+    "toleranceKg": "Tolerancia (kg)",
+    "save": "Guardar pesaje",
+    "retry": "Reintentar el mismo pesaje",
+    "history": "Historial de pesajes",
+    "empty": "Aún no hay pesajes registrados.",
+    "pending": "Hay un envío pendiente de confirmar. Se conservan sus valores y su identificador para reintentarlo sin duplicarlo, incluso después de recargar la página.",
+    "invalid": "Indica pesos mayores que cero y una tolerancia igual o mayor que cero, con hasta tres decimales y un máximo de 999999999.999 kg.",
+    "storageError": "El navegador no permite guardar el identificador del envío. Habilita el almacenamiento de sesión antes de continuar.",
+    "uncertain": "No se pudo confirmar el resultado del envío. Usa Reintentar el mismo pesaje para consultar o completar esa misma operación.",
+    "conflict": "El despacho cambió o la solicitud entra en conflicto con un registro existente. Actualiza y revisa el historial antes de enviar otro pesaje.",
+    "saveError": "El servidor rechazó el pesaje. Actualiza los datos, verifica los valores y vuelve a intentar.",
+    "stale": "Este pesaje corresponde a una carga o vehículo anterior; se necesita un nuevo pesaje.",
+    "difference": "Diferencia neto − esperado",
+    "operator": "Registrado por",
+    "date": "Fecha y hora",
+    "comparison": {
+      "NOT_EVALUATED": "Sin comparación",
+      "WITHIN_TOLERANCE": "Dentro de tolerancia",
+      "OUTSIDE_TOLERANCE": "Fuera de tolerancia"
+    }
+  },
+  "guide": {
+    "title": "Guía de despacho",
+    "open": "Ver guía y autorización",
+    "notIssued": "Guía sin emitir",
+    "description": "El almacén confirma la carga, el pesaje y el transportista antes de autorizar el despacho.",
+    "authorized": "Despacho autorizado",
+    "notAuthorized": "Despacho sin autorización vigente",
+    "issue": "Emitir guía y autorizar",
+    "driver": "Conductor",
+    "carrier": "Transportista o empresa",
+    "requirements": "Se requiere un despacho en preparación, vehículo asignado y pesaje vigente dentro de tolerancia. Revisa el pesaje antes de continuar.",
+    "confirmation": "Al confirmar se conservarán los materiales, el vehículo y el pesaje en la guía. Para corregirlos después será necesario cancelar el despacho y preparar uno nuevo.",
+    "locked": "La guía emitida conserva la carga, el vehículo y el pesaje; estos datos ya no se pueden modificar en este despacho.",
+    "issued": "Guía emitida y despacho autorizado. La salida aún debe registrarse cuando el vehículo abandone el almacén.",
+    "depart": "Confirmar salida del almacén",
+    "departHint": "Confirma esta acción únicamente cuando el vehículo esté saliendo. El despacho pasará a En tránsito.",
+    "departed": "Salida registrada. El despacho está en tránsito.",
+    "destination": "Destino",
+    "issuedBy": "Emitida por",
+    "issuedAt": "Fecha de emisión",
+    "loading": "Cargando despacho y guía…",
+    "missing": "El despacho no existe.",
+    "loadError": "No se pudieron actualizar los datos. Si ya se confirmó la emisión, la guía sigue guardada; actualiza para consultarla.",
+    "invalid": "Indica conductor y transportista, con hasta 150 caracteres y sin saltos de línea.",
+    "saveError": "La guía no pudo emitirse. Actualiza el despacho y revisa los datos antes de continuar.",
+    "conflict": "El despacho cambió, ya tiene una guía o no cumple los requisitos. Revisa los datos actualizados.",
+    "pending": "Hay una emisión pendiente de confirmar. Sus datos se conservan para reintentar la misma operación sin duplicar la guía.",
+    "retry": "Reintentar la misma emisión",
+    "uncertain": "No se pudo confirmar la respuesta. Reintenta la misma emisión para consultar o completar esa operación.",
+    "storageError": "Habilita el almacenamiento de sesión del navegador para conservar el identificador del envío.",
+    "departureError": "No se pudo confirmar la salida. Revisa el estado actualizado antes de repetir la acción."
+  },
   "errors": {
     "occurred": "Ocurrieron errores"
+  },
+  "departure": {
+    "back": "Volver a la guía",
+    "title": "Inicio de traslado",
+    "description": "Confirma la salida real y vincula el GPS con este despacho.",
+    "reload": "Actualizar",
+    "gps": "Dispositivo GPS",
+    "noGps": "Sin vincular",
+    "existing": "Traslado registrado: {id}",
+    "tracking": "Ver seguimiento",
+    "requirements": "Se requiere guía emitida, pesaje conforme vigente y vehículo con GPS.",
+    "geofencesRequired": "Registra la geocerca del almacén y de la obra de destino.",
+    "pending": "Hay una confirmación pendiente. Reintenta la misma operación para recuperar el resultado.",
+    "origin": "Almacén de origen",
+    "destination": "Obra de destino",
+    "eta": "Llegada estimada (hora local)",
+    "pathHint": "La ruta une los centros del almacén y la obra. Haz clic en el mapa para agregar puntos intermedios en orden.",
+    "resetPath": "Restablecer ruta",
+    "points": "Puntos de la ruta: {count}",
+    "confirm": "Confirmo que el vehículo asignado está saliendo con la guía vigente y que esta es la ruta prevista.",
+    "submit": "Confirmar salida e iniciar traslado",
+    "retry": "Recuperar confirmación de salida",
+    "started": "Salida confirmada. El traslado está disponible para seguimiento y para la obra de destino.",
+    "invalid": "Revisa el origen, una llegada futura, la ruta y la confirmación.",
+    "missing": "Despacho no encontrado.",
+    "loadError": "No se pudo cargar la preparación de salida.",
+    "saveError": "No se pudo confirmar. Revisa los datos y actualiza.",
+    "conflict": "El despacho o el vehículo cambió. Actualiza y revisa los requisitos.",
+    "uncertain": "No se recibió confirmación. Conservamos la solicitud para reintentar sin duplicar el traslado.",
+    "storageError": "No se pudo guardar la confirmación pendiente en esta sesión.",
+    "trackingError": "No se pudo actualizar el seguimiento. Se conserva la última información recibida.",
+    "deviceTracking": "Seguimiento del GPS vinculado",
+    "legacyTracking": "Registro histórico sin vinculación de salida",
+    "newArrival": "Hay un nuevo despacho en camino para la obra.",
+    "arrivalError": "No se pudieron actualizar las próximas llegadas."
+  },
+  "evidenceFiles": {
+    "uploadTitle": "Adjuntar fotografía",
+    "limits": "JPEG o PNG, hasta 5 MiB y 16 megapíxeles. Máximo 20 fotografías por recepción.",
+    "photo": "Fotografía",
+    "description": "Descripción de la fotografía",
+    "upload": "Guardar fotografía",
+    "retry": "Reintentar la misma fotografía",
+    "pending": "Hay una carga pendiente. Si recargaste la página, vuelve a seleccionar el mismo archivo para recuperar el resultado sin duplicar.",
+    "saved": "Fotografía guardada y vinculada a la recepción.",
+    "invalid": "Selecciona un JPEG/PNG de hasta 5 MiB y una descripción de 1 a 250 caracteres.",
+    "sameFile": "La solicitud pendiente requiere el mismo archivo y descripción.",
+    "storageError": "No se pudo guardar la solicitud pendiente en esta sesión.",
+    "forbidden": "La recepción no está disponible para tu cuenta.",
+    "saveError": "No se pudo guardar la fotografía. Revisa el archivo y los datos.",
+    "conflict": "La carga o el estado cambió. Reintenta la misma fotografía o actualiza para revisar la recepción.",
+    "uncertain": "No se recibió confirmación. Conservamos la solicitud: reintenta el mismo archivo.",
+    "externalReference": "Referencia externa: no acredita una fotografía cargada en el sistema.",
+    "unavailable": "No se pudo recuperar la fotografía o tu cuenta ya no tiene acceso.",
+    "download": "Descargar fotografía",
+    "observations": "Describe la discrepancia",
+    "report": "Reportar discrepancia",
+    "photoFirst": "Guarda al menos una fotografía antes de reportar la discrepancia.",
+    "reportError": "No se pudo confirmar el reporte. La fotografía guardada se conserva; actualiza y revisa el estado.",
+    "reload": "Actualizar recepción",
+    "missing": "No se pudo cargar esta recepción para tu cuenta.",
+    "reported": "Discrepancia reportada.",
+    "uncertainReport": "No se confirmó el envío. Conservamos la solicitud para reintentar sin duplicar el caso.",
+    "viewCase": "Ver caso vinculado",
+    "back": "Volver a recepciones"
+  },
+  "pageTitles": {
+    "transportation_and_fleet": "Transporte y Flota",
+    "register_vehicle": "Registrar unidad",
+    "pair_gps_device": "Vincular dispositivo GPS",
+    "site_receptions": "Recepciones en Obra",
+    "register_reception": "Registrar recepción",
+    "report_discrepancy": "Reportar discrepancia",
+    "page_not_found": "Página no encontrada",
+    "audit_log": "Historial",
+    "home": "Inicio",
+    "issues": "Problemas",
+    "issue_details": "Detalle del problema",
+    "sign_in": "Iniciar sesión",
+    "sign_up": "Registrarse",
+    "settings": "Configuración",
+    "materials": "Materiales",
+    "start_trip": "Inicio de traslado",
+    "delivery_guide": "Guía de despacho",
+    "weighing": "Pesaje",
+    "material_orders": "Solicitudes",
+    "new_order": "Nuevo pedido",
+    "order_details": "Detalle de solicitud",
+    "dispatches": "Despachos",
+    "new_dispatch": "Nuevo despacho",
+    "job_sites": "Obras"
+  },
+  "a11y": {
+    "skip": "Saltar al contenido principal",
+    "breadcrumb": "Migas de pan",
+    "profile": "Perfil de usuario",
+    "primaryNav": "Navegación principal",
+    "modules": "Módulos de la aplicación",
+    "mobileNav": "Navegación móvil",
+    "platform": "Plataforma"
+  },
+  "authErrors": {
+    "credentials": "Usuario o contraseña incorrectos.",
+    "forbidden": "No tienes permiso para acceder a este recurso.",
+    "username": "Ese usuario ya está registrado.",
+    "validation": "Revisa los datos. La contraseña debe tener al menos 10 caracteres.",
+    "rateLimit": "Demasiados intentos. Espera un minuto y vuelve a intentar.",
+    "connection": "No se pudo conectar con la API. Revisa tu conexión y vuelve a intentar.",
+    "server": "El servicio no pudo completar la solicitud. Intenta más tarde."
   }
 }

@@ -43,7 +43,7 @@ export class OrderManagementApi extends BaseApi {
      * @returns {Promise<import('axios').AxiosResponse>} Promise resolving to the order response.
      */
     getOrderById(id) {
-        return this.#ordersEndpoint.getById(id);
+        return this.http.get(`${ordersEndpointPath}/${id}`, {timeout: 15000});
     }
 
     /**
@@ -53,6 +53,14 @@ export class OrderManagementApi extends BaseApi {
      */
     createOrder(resource) {
         return this.#ordersEndpoint.create(resource);
+    }
+
+    getRequestCatalog() {
+        return this.http.get(`${ordersEndpointPath}/request-catalog`);
+    }
+
+    submitMaterialRequest(resource) {
+        return this.http.post(`${ordersEndpointPath}/requests`, resource);
     }
 
     /**
@@ -65,11 +73,11 @@ export class OrderManagementApi extends BaseApi {
         if (latest.status === resource.status) return {data: latest};
         const event = resource.timeline?.at(-1);
         if (latest.status === 'PENDING' && ['APPROVED', 'REJECTED'].includes(resource.status)) {
-            await this.http.patch(`${ordersEndpointPath}/${resource.id}/status`, {status: 'UNDER_REVIEW', performedBy: 'Current user'});
+            await this.http.patch(`${ordersEndpointPath}/${resource.id}/status`, {status: 'UNDER_REVIEW', performedBy: 'Current user'}, {timeout: 15000});
         }
         return this.http.patch(`${ordersEndpointPath}/${resource.id}/status`, {
             status: resource.status, performedBy: 'Current user', description: event?.description || null
-        });
+        }, {timeout: 15000});
     }
 
     /**
@@ -95,7 +103,25 @@ export class OrderManagementApi extends BaseApi {
      * @returns {Promise<import('axios').AxiosResponse>} Promise resolving to the dispatch response.
      */
     getDispatchById(id) {
-        return this.#dispatchesEndpoint.getById(id);
+        return this.http.get(`${dispatchesEndpointPath}/${id}`, {timeout: 15000});
+    }
+
+    getDispatchWeighings(id) {
+        return this.http.get(`${dispatchesEndpointPath}/${id}/weighing`);
+    }
+
+    issueDeliveryGuide(id, details) {
+        return this.http.post(`${dispatchesEndpointPath}/${id}/delivery-guide`, details, {timeout: 15000});
+    }
+
+    recordDispatchWeighing(id, measurement) {
+        return this.http.post(`${dispatchesEndpointPath}/${id}/weighing`, measurement, {timeout: 15000});
+    }
+
+    assignDispatchVehicle(id, vehicle) {
+        return this.http.put(`${dispatchesEndpointPath}/${id}/vehicle`, {
+            vehicleId: Number(vehicle.id), vehiclePlate: vehicle.licensePlate, performedBy: 'Current user'
+        });
     }
 
     /**
@@ -123,7 +149,7 @@ export class OrderManagementApi extends BaseApi {
         if (status && status !== response.data.status) {
             response = status === 'CANCELLED'
                 ? await this.http.post(`${dispatchesEndpointPath}/${resource.id}/cancellation`, {reason: resource.observations || 'Cancelled by user', performedBy: 'Current user'})
-                : await this.http.patch(`${dispatchesEndpointPath}/${resource.id}/status`, {status, performedBy: 'Current user'});
+                : await this.http.patch(`${dispatchesEndpointPath}/${resource.id}/status`, {status, performedBy: 'Current user'}, {timeout: 15000});
         }
         return response;
     }

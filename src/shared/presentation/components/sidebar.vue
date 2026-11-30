@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { navigationItems, ROLES } from '../navigation.config.js';
+import { navigationItems } from '../navigation.config.js';
 import useIamStore from '../../../iam/application/iam.store.js';
 
 const { t } = useI18n();
@@ -19,9 +19,7 @@ const allowedItems = computed(() => {
 
 // Etiqueta del rol visible bajo el logo
 const currentRoleDisplay = computed(() => {
-  if (iamStore.currentRole === ROLES.SITE_MANAGER) return 'Site Manager';
-  if (iamStore.currentRole === ROLES.ADMIN) return 'Supervisor';
-  return 'Warehouse Manager';
+  return iamStore.currentRole ? t(`roles.${iamStore.currentRole}`) : '';
 });
 
 // En mobile/tablet (<960px): máximo 4 accesos principales + "Más"
@@ -47,15 +45,15 @@ const navigateFromMore = (path) => {
 
 <template>
   <!-- Barra lateral Desktop (>960px, §4.2.5) con la identidad de los mockups de Figma -->
-  <aside class="vigia-sidebar-desktop" aria-label="Navegación principal">
+  <aside class="vigia-sidebar-desktop" :aria-label="t('a11y.primaryNav')">
     <!-- Header de Marca: Logo Vigia con acento amarillo y subtítulo BUILDS WITH VISION -->
     <div class="sidebar-header">
       <div class="brand-container">
         <div class="brand-title-row">
-          <span class="brand-title">Vigia</span>
+          <span class="brand-title">{{ t('brand.name') }}</span>
           <span class="brand-accent-line"></span>
         </div>
-        <span class="brand-tagline">BUILDS WITH VISION</span>
+        <span class="brand-tagline">{{ t('brand.menuTagline') }}</span>
       </div>
       <div class="role-badge-row">
         <span class="role-badge-text">{{ currentRoleDisplay }}</span>
@@ -63,7 +61,7 @@ const navigateFromMore = (path) => {
     </div>
 
     <!-- Lista de navegación con píldora amarilla sólida para el item activo -->
-    <nav class="sidebar-nav" aria-label="Módulos de la aplicación">
+    <nav class="sidebar-nav" :aria-label="t('a11y.modules')">
       <ul class="nav-list">
         <li v-for="item in allowedItems" :key="item.key" class="nav-item-wrapper">
           <router-link
@@ -82,15 +80,15 @@ const navigateFromMore = (path) => {
     <!-- Footer de barra lateral: Slogan oficial de Vigia (§4.4.3 Mockups) -->
     <div class="sidebar-footer">
       <div class="sidebar-slogan">
-        <p class="slogan-line font-medium m-0">Materials in motion.</p>
-        <p class="slogan-line font-medium m-0 mb-2">Projects under control.</p>
-        <p class="slogan-sub m-0">Vigia | Tracking platform for construction and logistics.</p>
+        <p class="slogan-line font-medium m-0">{{ t('brand.sloganLine1') }}</p>
+        <p class="slogan-line font-medium m-0 mb-2">{{ t('brand.sloganLine2') }}</p>
+        <p class="slogan-sub m-0">{{ t('brand.sloganFooter') }}</p>
       </div>
     </div>
   </aside>
 
   <!-- Barra inferior Mobile y Tablet (<960px, §4.2.5) -->
-  <nav class="vigia-bottom-bar" aria-label="Navegación móvil">
+  <nav class="vigia-bottom-bar" :aria-label="t('a11y.mobileNav')">
     <div class="bottom-bar-inner">
       <router-link
         v-for="item in mainMobileItems"

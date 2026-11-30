@@ -6,7 +6,7 @@ Vigía is a construction materials traceability platform by Trazza Labs. It foll
 This repository holds the web client, a Vue 3 + Vite single-page application organized with a domain-driven design (DDD) style: every feature lives in its own bounded context, and business concepts stay separated from UI and infrastructure concerns.
 
 - **Live app:** https://vigia-frontend-8084.web.app
-- **Landing page:** https://upc-pre-202620-1asi0730-8084-developers.github.io/vigia-landing/
+- **Landing page:** https://upc-pre-202620-1asi0730-8084-developers.github.io/vigia-website/
 
 ## Goals
 - Digitize the chain of custody of construction materials, from warehouse dispatch to site reception.
@@ -151,7 +151,7 @@ npm run build
 ```bash
 firebase deploy --only hosting
 ```
-The existing Firebase release remains the previous demo. Before publishing this integrated version, set `VITE_USE_IN_MEMORY_API="false"`, configure `VITE_LEARNING_PLATFORM_API_URL` with the deployed HTTPS API URL (or a configured hosting rewrite), and allow the Firebase origin in backend CORS. The current production environment still contains the previous mock configuration; do not deploy it as a connected release. A successful build alone does not verify cloud connectivity.
+The hosted Firebase release is connected to the deployed REST API in Azure (`https://vigia-api-8084.northcentralus.cloudapp.azure.com/api/v1`) with `VITE_USE_IN_MEMORY_API="false"`. Ensure `VITE_PRIME_UI_LICENSE_KEY` is configured in `.env.production` before running `npm run build` and `firebase deploy --only hosting`.
 
 ## Environment Variables
 Environment files included:
@@ -159,8 +159,8 @@ Environment files included:
 - `.env.production`
 
 Main variables:
-- `VITE_LEARNING_PLATFORM_API_URL`: base URL of the API (`/api/v1` in both environments).
-- `VITE_USE_IN_MEMORY_API`: `"false"` for real integration. The previous production demo configuration is retained until cloud deployment.
+- `VITE_LEARNING_PLATFORM_API_URL`: base URL of the API (`/api/v1` in development with Vite proxy; Azure HTTPS URL in production).
+- `VITE_USE_IN_MEMORY_API`: `"false"` for real backend integration (`"true"` enables the in-browser mock adapter for offline demos).
 - `VITE_BACKEND_URL`: local development proxy target; defaults to `http://localhost:5125`.
 - Endpoint paths, one per resource:
   - `VITE_PROJECTS_ENDPOINT_PATH`, `VITE_MATERIALS_ENDPOINT_PATH`, `VITE_INVENTORY_MOVEMENTS_ENDPOINT_PATH`
@@ -203,3 +203,39 @@ Tip: to use a real backend, set its URL in `VITE_LEARNING_PLATFORM_API_URL` and 
 - Use the color tokens of `src/style.css` instead of hardcoded colors.
 - Add both English and Spanish texts for every new UI string.
 - Prefer explicit domain language in naming and docs.
+
+## Resident material requests
+
+Residents can open **Material Orders → New material request** and select an assigned project and its requestable materials. The form sends numeric project/material IDs and positive whole quantities through the application store. The API supplies the requester identity, material names/units and request code. A successful request starts as `PENDING`; the detail page preserves its numeric route ID and displays the business code.
+
+Residents can read their own requests and see warehouse acknowledgement after review. Approval controls remain restricted to warehouse/admin perspectives. While the warehouse request list is visible, it refreshes every 15 seconds and announces new pending requests; manual refresh is also available. This is an in-app queue, not an email or push-notification service.
+
+This feature requires the backend request-catalog/submission endpoints and `AddOrderRequesterAccount` migration. An empty assigned-project catalog shows an explicit message rather than fabricating demo data. English and Spanish labels are included. The feature does not publish a release or change Firebase configuration.
+
+## Dispatch net weighing
+
+Warehouse/admin users can open **Dispatches → View weighing** to assign an existing vehicle, record net material weight, expected weight and absolute tolerance in kg, and read the persisted history. All three inputs are required for a comparison and allow at most three decimal places; tolerance may be zero. The backend determines the inclusive comparison, operator, timestamp and whether a measurement remains current after load/vehicle changes. Historical values are preserved. Material quantities are displayed in their original units and never inferred as kg.
+
+The form is available only in `IN_PREPARATION` with an assigned vehicle; other states expose history. Each submission includes a UUID saved with its exact payload in session storage, scoped by account and dispatch. Ambiguous failures retain and lock that payload across reloads; **Retry the same weighing** reuses the UUID rather than recording another measurement. A successful write is distinguished from a failed subsequent history refresh. HTTP conflicts require refreshing before another submission.
+
+Requires the backend `feature/dispatch-weighing` endpoints and `AddDispatchNetWeighings` migration. Run `node --test scripts/verify-weighing.test.mjs` and `npm run build`. Local browser verification covered vehicle assignment, inclusive tolerance, out-of-tolerance review, zero tolerance, history after reload, changed-vehicle invalidation, ES/EN, closed dispatch, missing dispatch and an actual response lost after persistence followed by an idempotent retry (one stored measurement). Azure validation and deployment remain part of the release checklist; guide issuance and departure authorization are available through the delivery-guide view.
+
+Warehouse/admin can open the delivery guide from Dispatches or the weighing view. A current weighing within tolerance and an assigned vehicle are required. Enter the driver and carrier, then issue the guide and authorize departure. The server supplies the immutable cargo snapshot, guide number and operator. The guide view preserves the exact request across ambiguous failures and reloads so retrying does not issue another guide.
+
+After issuance, load, vehicle and new weighing controls are locked. Register departure only when the vehicle actually leaves; the API verifies authorization before changing the status to `IN_TRANSIT`. The resident confirms receipt later through the separate reception workflow. Requires `AddDispatchDeliveryGuides`; run `node --test scripts/verify-weighing.test.mjs scripts/verify-guide.test.mjs` and `npm run build`.
+
+Fleet registration and GPS pairing use fresh server state, bounded requests and locked submission controls. If vehicle registration succeeds but its optional GPS is occupied, the vehicle stays registered and the interface identifies the owning plate. Ambiguous vehicle/GPS writes query server state before reporting success. Validation and conflict messages are localized in English and Spanish.
+
+Geofences select job sites from the real project catalog. For a warehouse, enter a stable code and its name instead of choosing a demonstration property. Select the circular center and a radius of 10 to 50,000 meters that covers the whole property. Duplicate company/site registration is rejected. Requires the backend `AddGeofenceSiteRegistrations` migration; run `node --test scripts/verify-fleet.test.mjs scripts/verify-weighing.test.mjs scripts/verify-guide.test.mjs` and `npm run build`. GPS timestamp ordering and active transit-route integration use the departure flow below.
+
+## Start a trip and follow its GPS
+
+After issuing a delivery guide, warehouse/admin opens **Register departure** and selects the actual origin warehouse, estimated arrival in local time and planned path. The map starts with the warehouse/site centers and accepts intermediate points in travel order. Confirm actual departure before submitting. The backend atomically checks current weighing, guide, GPS, geofences and vehicle availability; the browser retains the exact UUID and payload across an ambiguous response or reload, with a retry action instead of a second trip.
+
+The confirmation links to the created route in **Transportation → Transit tracking**. Tracking refreshes on entry, every 15 seconds while visible, and on demand; a failed refresh retains the last received information with an error. Device-bound and historical routes are distinguished. The simulator is available only in the in-memory demo mode, never as a substitute for real API GPS ingestion. A closed trip remains historical even if its dispatch is still shown as in transit.
+
+The destination resident sees upcoming arrivals for assigned projects, refreshed every 15 seconds with an in-app announcement. Receipt comparison/confirmation remains the separate reception workflow. Requires backend `AddDispatchTripsAndPositionOrdering`; run `node --test scripts/verify-departure.test.mjs scripts/verify-fleet.test.mjs scripts/verify-guide.test.mjs scripts/verify-weighing.test.mjs` and `npm run build`. No new cloud release is implied by local verification.
+
+Row13 verifies frontend boundaries with `node --test scripts/verify-integration-contracts.test.mjs scripts/verify-case-contracts.test.mjs`. Case conversion preserves the reception ID, case number and closure metadata supplied by the API, alongside its dispatch ID. `docs/reviews/integration-contracts-review.json` records the actual local integration findings and the separate A01/A02/A03 handoff. It does not certify receipt authorization, dispatch closure or stored photo upload; these remain acceptance gates before the final release.
+
+Stored photographs and reception integration: [API contract and verification](docs/reviews/stored-photographs-contract.md).

@@ -255,3 +255,25 @@ p, span, div, td, th {
 .pill-pending .status-dot {
   background-color: #94A3B8;
 }
+
+/* Indicador de carga para mapas Leaflet */
+.vigia-map-loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-8);
+  background: rgba(248, 250, 252, 0.85);
+  backdrop-filter: blur(2px);
+  color: var(--color-primary);
+  font-weight: 500;
+  pointer-events: none;
+}
+
+/* Keep keyboard focus visible and allow navigation past repeated controls. */
+:focus-visible { outline: 3px solid #1b3a5c; outline-offset: 3px; }
+.skip-link { position: fixed; top: .5rem; left: .5rem; z-index: 10000; padding: .75rem 1rem; background: white; color: #1b3a5c; transform: translateY(-200%); }
+.skip-link:focus { transform: translateY(0); }

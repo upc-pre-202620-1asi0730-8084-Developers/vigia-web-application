@@ -21,13 +21,11 @@ const statusOptions = computed(() => [
 const filteredDispatches = computed(() => dispatches.value.filter(dispatch => {
   const q = search.value.trim().toLowerCase();
   const matchesStatus = status.value === 'ALL' || dispatch.status === status.value;
-  const matchesSearch = !q || [dispatch.id, dispatch.projectName, dispatch.items[0]?.material || ''].some(v => String(v).toLowerCase().includes(q));
+  const matchesSearch = !q || [dispatch.id, dispatch.code, dispatch.projectName, dispatch.items[0]?.material || ''].some(v => String(v).toLowerCase().includes(q));
   return matchesStatus && matchesSearch;
 }));
 
-onMounted(() => {
-  if (!store.dispatchesLoaded) fetchDispatches();
-});
+onMounted(fetchDispatches);
 
 /**
  * Navigate to the new dispatch page.
@@ -69,7 +67,16 @@ const mainQuantity = (dispatch) => {
         :rows="5"
         :rows-per-page-options="[5, 10, 20]"
     >
-      <pv-column field="id" :header="t('dispatches.table.id')" sortable />
+      <pv-column field="id" :header="t('dispatches.table.id')" sortable>
+        <template #body="{data}">{{ data.code || data.id }}</template>
+      </pv-column>
+      <pv-column :header="t('weighing.title')">
+        <template #body="{data}">
+          <div>{{ data.latestWeighing ? `${data.latestWeighing.weightKg} kg` : t('weighing.noWeight') }}</div>
+          <div v-if="data.requiresWeightReview">{{ t('weighing.review') }}</div>
+          <router-link class="dispatch-action-link" :to="{name: 'ordering-dispatch-weighing', params: {id: data.id}}">{{ t('weighing.open') }}</router-link>
+        </template>
+      </pv-column>
       <pv-column field="projectName" :header="t('dispatches.table.work')" sortable />
       <pv-column :header="t('dispatches.table.materials')">
         <template #body="slotProps">{{ slotProps.data.items[0]?.material || '—' }}</template>
@@ -79,6 +86,13 @@ const mainQuantity = (dispatch) => {
       </pv-column>
       <pv-column :header="t('dispatches.table.transport')">
         <template #body="slotProps">{{ slotProps.data.vehiclePlate || t('dispatches.unassigned') }}</template>
+      </pv-column>
+      <pv-column :header="t('guide.title')">
+        <template #body="{data}">
+          <div>{{ data.deliveryGuide?.guideNumber || t('guide.notIssued') }}</div>
+          <div v-if="data.isAuthorized">{{ t('guide.authorized') }}</div>
+          <router-link class="dispatch-action-link" :to="{name:'ordering-dispatch-guide',params:{id:data.id}}">{{ t('guide.open') }}</router-link>
+        </template>
       </pv-column>
       <pv-column :header="t('dispatches.table.exit')">
         <template #body="slotProps">{{ slotProps.data.departureDate }} · {{ slotProps.data.estimatedTime }}</template>
@@ -96,5 +110,9 @@ const mainQuantity = (dispatch) => {
 </template>
 
 <style scoped>
-
+.dispatch-action-link {
+  display: inline-block;
+  min-height: 24px;
+  padding-block: 0.25rem;
+}
 </style>
