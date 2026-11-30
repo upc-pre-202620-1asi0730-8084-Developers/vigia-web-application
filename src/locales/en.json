@@ -911,6 +911,7 @@
       "view": "View request {code}",
       "errors": {
         "catalog": "Unable to load the request catalog. Check the connection and retry.",
+        "pastDate": "The order date cannot be earlier than today.",
         "invalid": "Choose a project and distinct materials with positive whole quantities.",
         "forbidden": "You no longer have access to this project. Reload the catalog or contact the administrator.",
         "submit": "Unable to submit the request. Check the values and connection, then retry."
