@@ -13,6 +13,7 @@ const saving = ref(false);
 const error = ref('');
 let nextRow = 1;
 const date = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
+const today = date;
 const form = ref({projectId: null, priority: 'AVERAGE', date, observations: '', items: [{key: nextRow++, materialId: null, quantity: 1}]});
 const project = computed(() => catalog.value.find(p => p.id === form.value.projectId));
 const materials = computed(() => project.value?.materials || []);
@@ -35,6 +36,10 @@ async function submit() {
       !Number.isInteger(row.quantity) || row.quantity <= 0 || row.quantity > 2147483647) ||
       new Set(items.map(row => row.materialId)).size !== items.length) {
     error.value = t('orders.request.errors.invalid');
+    return;
+  }
+  if (form.value.date < today) {
+    error.value = t('orders.request.errors.pastDate');
     return;
   }
   saving.value = true;
@@ -71,7 +76,7 @@ onMounted(loadCatalog);
           </div>
           <div class="col-12 md:col-3 flex flex-column gap-2">
             <label for="request-date">{{ t('orders.request.date') }}</label>
-            <input id="request-date" type="date" v-model="form.date" required class="p-2 border-round" />
+            <input id="request-date" type="date" v-model="form.date" :min="today" required class="p-2 border-round" />
           </div>
           <div class="col-12 md:col-3 flex flex-column gap-2">
             <label for="request-priority">{{ t('orders.request.priority') }}</label>

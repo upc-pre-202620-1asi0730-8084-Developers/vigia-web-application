@@ -911,6 +911,7 @@
       "view": "Ver pedido {code}",
       "errors": {
         "catalog": "No se pudo cargar el catálogo. Revisa la conexión y reintenta.",
+        "pastDate": "La fecha del pedido no puede ser anterior a hoy.",
         "invalid": "Selecciona una obra y materiales distintos con cantidades enteras positivas.",
         "forbidden": "Ya no tienes acceso a esta obra. Recarga el catálogo o contacta al administrador.",
         "submit": "No se pudo enviar el pedido. Revisa los datos y la conexión e inténtalo otra vez."
