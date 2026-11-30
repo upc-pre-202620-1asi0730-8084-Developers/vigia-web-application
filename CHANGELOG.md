@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-11-30
+
+### Added
+- Material request form for site residents, limited to their assigned projects.
+- Net weighing with expected weight and tolerance, delivery guide issuance and departure authorization for dispatches.
+- Departure confirmation and device tracking on the transit map.
+- Reception photo upload with authenticated viewing, linked to the discrepancy case and its PDF report.
+- Terms of service and privacy policy links in the footer.
+
+### Changed
+- English is the default language, with Latin American Spanish available from the language switch.
+- Receptions use the delivery guide issued by the server and the projects assigned to the resident.
+- Fleet and geofence forms validate their data and load the real project sites.
+
+### Fixed
+- Keyboard navigation, focus and ARIA labels in the main views and in receptions.
+- Dispatch list showing an outdated state after a trip starts.
+- Reception tables overlapping the detail panel.
+- Missing translations and the loading state of maps.
+
 ## [2.1.0] - 2026-11-14
 
 ### Added
