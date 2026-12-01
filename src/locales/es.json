@@ -920,6 +920,22 @@
       "received": "Nuevos pedidos recibidos: {count}. Revisa los pedidos pendientes.",
       "awaiting": "Pedido enviado. Pendiente de revisión del almacén.",
       "acknowledged": "Pedido recibido por el almacén."
+    },
+    "timeline": {
+      "titles": {
+        "created": "Solicitud creada",
+        "fileAttached": "Archivo adjuntado",
+        "underReview": "En revisión",
+        "approved": "Aprobada",
+        "rejected": "Rechazada"
+      },
+      "descriptions": {
+        "created": "La solicitud {code} se creó para {project}.",
+        "fileAttached": "Se adjuntó el archivo {name} a la solicitud.",
+        "underReview": "El área de almacén está revisando la solicitud.",
+        "approved": "La solicitud fue aprobada.",
+        "rejected": "La solicitud fue rechazada."
+      }
     }
   },
   "dispatches": {
@@ -991,7 +1007,8 @@
         "materials": "Materiales",
         "transportation": "Transporte",
         "confirmation": "Confirmación"
-      }
+      },
+      "pastDepartureError": "La fecha y hora de salida no pueden ser anteriores al momento actual."
     }
   },
   "iam": {
@@ -1049,7 +1066,8 @@
       "NOT_EVALUATED": "Sin comparación",
       "WITHIN_TOLERANCE": "Dentro de tolerancia",
       "OUTSIDE_TOLERANCE": "Fuera de tolerancia"
-    }
+    },
+    "selectVehicle": "Selecciona un vehículo"
   },
   "guide": {
     "title": "Guía de despacho",
@@ -1093,7 +1111,7 @@
     "reload": "Actualizar",
     "gps": "Dispositivo GPS",
     "noGps": "Sin vincular",
-    "existing": "Traslado registrado: {id}",
+    "existing": "Este despacho ya tiene un traslado en curso.",
     "tracking": "Ver seguimiento",
     "requirements": "Se requiere guía emitida, pesaje conforme vigente y vehículo con GPS.",
     "geofencesRequired": "Registra la geocerca del almacén y de la obra de destino.",

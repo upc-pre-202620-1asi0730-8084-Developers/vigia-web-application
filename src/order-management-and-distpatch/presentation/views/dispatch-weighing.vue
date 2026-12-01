@@ -117,10 +117,12 @@ loadVehicles();
 
 <template>
   <main class="weighing-page p-4" :aria-busy="loading || saving">
-    <router-link :to="{name: 'ordering-dispatches'}">{{ t('weighing.back') }}</router-link>
+    <router-link v-slot="{navigate}" custom :to="{name: 'ordering-dispatches'}">
+      <pv-button :label="t('weighing.back')" icon="pi pi-arrow-left" severity="secondary" text class="mb-2" @click="navigate" />
+    </router-link>
     <h1>{{ t('weighing.title') }} <span v-if="dispatch">— {{ dispatch.code || dispatch.id }}</span></h1>
     <p>{{ t('weighing.description') }}</p>
-    <p v-if="success" role="status" class="notice">{{ t('weighing.saved') }}</p>
+    <p v-if="success" role="status" class="notice success">{{ t('weighing.saved') }}</p>
     <div v-if="errorKey" role="alert" class="notice error">
       {{ t(`weighing.${errorKey}`) }}
     </div>
@@ -137,11 +139,13 @@ loadVehicles();
         <p v-if="dispatch.requiresWeightReview" class="notice">{{ t('weighing.review') }}</p>
         <p v-if="dispatch.status !== 'IN_PREPARATION'">{{ t('weighing.closed') }}</p>
         <p v-if="dispatch.deliveryGuide">{{ t('guide.locked') }}</p>
-        <router-link :to="{name:'ordering-dispatch-guide',params:{id:dispatch.id}}">{{ t('guide.open') }}</router-link>
+        <router-link v-slot="{navigate}" custom :to="{name:'ordering-dispatch-guide',params:{id:dispatch.id}}">
+          <pv-button :label="t('guide.open')" icon="pi pi-file" severity="secondary" outlined class="mb-3" @click="navigate" />
+        </router-link>
         <template v-if="dispatch.status === 'IN_PREPARATION' && !dispatch.deliveryGuide && !pending">
-          <label for="weighing-vehicle">{{ t('weighing.vehicle') }}</label>
+          <label for="weighing-vehicle" class="block">{{ t('weighing.vehicle') }}</label>
           <div class="vehicle-controls">
-            <pv-select inputId="weighing-vehicle" :aria-label="t('weighing.vehicle')" v-model="vehicleId" :options="vehicles" optionLabel="label" optionValue="value" :disabled="saving" />
+            <pv-select inputId="weighing-vehicle" :aria-label="t('weighing.vehicle')" v-model="vehicleId" :options="vehicles" optionLabel="label" optionValue="value" :placeholder="t('weighing.selectVehicle')" class="vehicle-select" :disabled="saving" />
             <pv-button :label="t('weighing.assign')" :disabled="!vehicleId || saving || vehicleId === dispatch.vehicleId" @click="assign" />
           </div>
           <div v-if="vehicleError" role="alert">
@@ -196,7 +200,9 @@ loadVehicles();
 input { width: 100%; padding: .75rem; border: 1px solid var(--color-text-secondary); border-radius: .4rem; font: inherit; color: var(--color-text-main); background: var(--color-surface); }
 .notice { border-left: .25rem solid var(--color-warning); padding: .75rem; }
 .error { border-color: var(--color-error); }
+.success { border-color: var(--color-success); }
 .vehicle-controls { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .5rem; }
+.vehicle-select { min-width: 14rem; }
 .history { padding-left: 1.25rem; }
 .measurement { margin: 1rem 0; border-bottom: 1px solid var(--color-border); padding-bottom: .75rem; }
 dl { display: grid; grid-template-columns: minmax(8rem, 1fr) 2fr; gap: .5rem; }

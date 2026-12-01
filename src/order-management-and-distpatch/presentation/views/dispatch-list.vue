@@ -74,7 +74,9 @@ const mainQuantity = (dispatch) => {
         <template #body="{data}">
           <div>{{ data.latestWeighing ? `${data.latestWeighing.weightKg} kg` : t('weighing.noWeight') }}</div>
           <div v-if="data.requiresWeightReview">{{ t('weighing.review') }}</div>
-          <router-link class="dispatch-action-link" :to="{name: 'ordering-dispatch-weighing', params: {id: data.id}}">{{ t('weighing.open') }}</router-link>
+          <router-link v-slot="{navigate}" custom :to="{name: 'ordering-dispatch-weighing', params: {id: data.id}}">
+            <pv-button :label="t('weighing.open')" icon="pi pi-gauge" size="small" severity="secondary" outlined class="dispatch-action" @click="navigate" />
+          </router-link>
         </template>
       </pv-column>
       <pv-column field="projectName" :header="t('dispatches.table.work')" sortable />
@@ -91,7 +93,9 @@ const mainQuantity = (dispatch) => {
         <template #body="{data}">
           <div>{{ data.deliveryGuide?.guideNumber || t('guide.notIssued') }}</div>
           <div v-if="data.isAuthorized">{{ t('guide.authorized') }}</div>
-          <router-link class="dispatch-action-link" :to="{name:'ordering-dispatch-guide',params:{id:data.id}}">{{ t('guide.open') }}</router-link>
+          <router-link v-slot="{navigate}" custom :to="{name:'ordering-dispatch-guide',params:{id:data.id}}">
+            <pv-button :label="t('guide.open')" icon="pi pi-file" size="small" severity="secondary" outlined class="dispatch-action" @click="navigate" />
+          </router-link>
         </template>
       </pv-column>
       <pv-column :header="t('dispatches.table.exit')">
@@ -110,9 +114,8 @@ const mainQuantity = (dispatch) => {
 </template>
 
 <style scoped>
-.dispatch-action-link {
-  display: inline-block;
-  min-height: 24px;
-  padding-block: 0.25rem;
+.dispatch-action {
+  margin-top: 0.375rem;
+  white-space: nowrap;
 }
 </style>

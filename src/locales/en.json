@@ -920,6 +920,22 @@
       "received": "New material requests received: {count}. Review pending requests.",
       "awaiting": "Request submitted. Awaiting warehouse review.",
       "acknowledged": "The warehouse has received this request."
+    },
+    "timeline": {
+      "titles": {
+        "created": "Order created",
+        "fileAttached": "File attached",
+        "underReview": "Under review",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "descriptions": {
+        "created": "Order {code} has been created for {project}.",
+        "fileAttached": "File {name} attached to the order.",
+        "underReview": "The order is under review by the warehouse area.",
+        "approved": "The order was approved.",
+        "rejected": "The order was rejected."
+      }
     }
   },
   "dispatches": {
@@ -991,7 +1007,8 @@
         "materials": "Materials",
         "transportation": "Transportation",
         "confirmation": "Confirmation"
-      }
+      },
+      "pastDepartureError": "The departure date and time cannot be earlier than now."
     }
   },
   "iam": {
@@ -1049,7 +1066,8 @@
       "NOT_EVALUATED": "Not evaluated",
       "WITHIN_TOLERANCE": "Within tolerance",
       "OUTSIDE_TOLERANCE": "Outside tolerance"
-    }
+    },
+    "selectVehicle": "Select a vehicle"
   },
   "guide": {
     "title": "Dispatch guide",
@@ -1093,7 +1111,7 @@
     "reload": "Refresh",
     "gps": "GPS device",
     "noGps": "Not paired",
-    "existing": "Registered trip: {id}",
+    "existing": "This dispatch already has a transfer in progress.",
     "tracking": "View tracking",
     "requirements": "An issued guide, current conforming weighing and GPS-paired vehicle are required.",
     "geofencesRequired": "Register the warehouse and destination site geofences.",
