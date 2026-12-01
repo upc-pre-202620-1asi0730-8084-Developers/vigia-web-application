@@ -18,6 +18,7 @@ const isUserMenuOpen = ref(false);
 const content = ref(null);
 const profileButton = ref(null);
 const profilePanel = ref(null);
+const isPublicRoute = computed(() => Boolean(route.meta?.public));
 function focusContent() { content.value?.focus(); }
 async function closeUserMenu() { isUserMenuOpen.value = false; await nextTick(); profileButton.value?.focus(); }
 watch(() => route.fullPath, async () => { isUserMenuOpen.value = false; await nextTick(); focusContent(); });
@@ -80,18 +81,18 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="vigia-app-layout">
+  <div class="vigia-app-layout" :class="{ 'vigia-auth-layout': isPublicRoute }">
     <a href="#main-content" class="skip-link" @click.prevent="focusContent">{{t('a11y.skip')}}</a>
     <pv-toast position="top-right" />
     <pv-confirm-dialog />
 
     <!-- Barra de navegación global (Desktop Sidebar + Mobile Bottom Bar) -->
-    <Sidebar />
+    <Sidebar v-if="!isPublicRoute" />
 
     <!-- Área de contenido principal -->
     <div class="vigia-main-area">
       <!-- Topbar estilo Mockups Figma (§4.4.3): Fecha y Perfil de Usuario -->
-      <header class="vigia-topbar">
+      <header v-if="!isPublicRoute" class="vigia-topbar">
         <div class="topbar-start">
           <nav class="vigia-breadcrumb" :aria-label="t('a11y.breadcrumb')">
             <router-link to="/inicio" class="breadcrumb-link">
@@ -175,8 +176,12 @@ onUnmounted(() => {
         </div>
       </header>
 
+      <header v-else class="vigia-auth-topbar">
+        <LanguageSwitcher />
+      </header>
+
       <!-- Vista activa -->
-      <main id="main-content" ref="content" tabindex="-1" class="vigia-content-container">
+      <main id="main-content" ref="content" tabindex="-1" class="vigia-content-container" :class="{ 'vigia-auth-content': isPublicRoute }">
         <router-view />
       </main>
 
@@ -498,6 +503,33 @@ onUnmounted(() => {
 
   .vigia-content-container {
     padding: 16px;
+  }
+}
+
+/* Layout limpio para vistas públicas de autenticación */
+.vigia-auth-layout .vigia-main-area {
+  margin-left: 0;
+  width: 100%;
+  padding-bottom: 0;
+}
+
+.vigia-auth-topbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 16px 28px 0 28px;
+}
+
+.vigia-auth-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+@media (max-width: 768px) {
+  .vigia-auth-topbar {
+    padding: 12px 16px 0 16px;
   }
 }
 </style>
