@@ -27,7 +27,7 @@ async function load() {
 }
 const map=ref(null);
 // Keeps the warehouse, the job site and the waypoints inside the visible map.
-function fitRoute(){const leafletMap=map.value?.leafletObject;if(leafletMap&&path.value.length>1)leafletMap.fitBounds(path.value,{padding:[32,32]});}
+function fitRoute(){const leafletMap=map.value?.leafletObject;if(leafletMap&&path.value.length>1)leafletMap.fitBounds(path.value,{padding:[32,32],animate:false});}
 function resetPath(){if(locked.value)return;points.value=origin.value&&destination.value?[{...origin.value.centerPoint},{...destination.value.centerPoint}]:[];confirmed.value=false;nextTick(fitRoute);}
 function addPoint(event){if(locked.value||points.value.length<2||points.value.length>=500)return;points.value.splice(points.value.length-1,0,{latitude:Number(event.latlng.lat.toFixed(6)),longitude:Number(event.latlng.lng.toFixed(6))});confirmed.value=false;}
 watch(originId,resetPath);
