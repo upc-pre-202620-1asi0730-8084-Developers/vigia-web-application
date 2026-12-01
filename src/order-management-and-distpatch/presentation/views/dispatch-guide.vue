@@ -85,7 +85,9 @@ watch(() => route.params.id, () => {
 
 <template>
   <main class="guide-page p-4" :aria-busy="saving || loading">
-    <router-link :to="{name:'ordering-dispatches'}">{{ t('weighing.back') }}</router-link>
+    <router-link v-slot="{navigate}" custom :to="{name:'ordering-dispatches'}">
+      <pv-button :label="t('weighing.back')" icon="pi pi-arrow-left" severity="secondary" text class="mb-2" @click="navigate" />
+    </router-link>
     <h1>{{ t('guide.title') }}<span v-if="dispatch"> — {{ dispatch.code || dispatch.id }}</span></h1>
     <p>{{ t('guide.description') }}</p>
     <p v-if="feedback" role="status" class="notice">{{ t(`guide.${feedback}`) }}</p>
@@ -99,7 +101,9 @@ watch(() => route.params.id, () => {
         <p>{{ t('weighing.vehicle') }}: {{ dispatch.vehiclePlate || t('dispatches.unassigned') }}</p>
         <p v-if="dispatch.isAuthorized" role="status">{{ t('guide.authorized') }}</p>
         <p v-else>{{ t('guide.notAuthorized') }}</p>
-        <router-link :to="{name:'ordering-dispatch-weighing',params:{id:dispatch.id}}">{{ t('weighing.open') }}</router-link>
+        <router-link v-slot="{navigate}" custom :to="{name:'ordering-dispatch-weighing',params:{id:dispatch.id}}">
+          <pv-button :label="t('weighing.open')" icon="pi pi-gauge" severity="secondary" outlined @click="navigate" />
+        </router-link>
       </section>
       <section v-if="!guide || pending" class="panel">
         <h2>{{ t('guide.issue') }}</h2>
@@ -134,7 +138,9 @@ watch(() => route.params.id, () => {
         <ul><li v-for="item in guide.items" :key="item.itemId">{{ item.code }} — {{ item.material }}: {{ item.quantity }} {{ item.unit }}</li></ul>
         <template v-if="dispatch.canDepart">
           <p>{{ t('guide.departHint') }}</p>
-          <router-link :to="{name:'ordering-dispatch-departure',params:{id:route.params.id}}">{{t('guide.depart')}}</router-link>
+          <router-link v-slot="{navigate}" custom :to="{name:'ordering-dispatch-departure',params:{id:route.params.id}}">
+            <pv-button :label="t('guide.depart')" icon="pi pi-truck" class="btn-primary" @click="navigate" />
+          </router-link>
         </template>
       </section>
     </template>
