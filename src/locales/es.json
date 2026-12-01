@@ -1111,7 +1111,7 @@
     "reload": "Actualizar",
     "gps": "Dispositivo GPS",
     "noGps": "Sin vincular",
-    "existing": "Traslado registrado: {id}",
+    "existing": "Este despacho ya tiene un traslado en curso.",
     "tracking": "Ver seguimiento",
     "requirements": "Se requiere guía emitida, pesaje conforme vigente y vehículo con GPS.",
     "geofencesRequired": "Registra la geocerca del almacén y de la obra de destino.",

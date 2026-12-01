@@ -1,5 +1,5 @@
 <script setup>
-import {computed,ref,watch} from 'vue';
+import {computed,nextTick,ref,watch} from 'vue';
 import {useRoute,onBeforeRouteLeave,onBeforeRouteUpdate} from 'vue-router';
 import {useI18n} from 'vue-i18n';
 import {LMap,LTileLayer,LPolyline,LCircle} from '@vue-leaflet/vue-leaflet';
@@ -25,7 +25,10 @@ async function load() {
  catch(failure){if(current===version)error.value=failure.response?.status===404?'missing':'loadError';}
  finally{if(current===version)loading.value=false;}
 }
-function resetPath(){if(locked.value)return;points.value=origin.value&&destination.value?[{...origin.value.centerPoint},{...destination.value.centerPoint}]:[];confirmed.value=false;}
+const map=ref(null);
+// Keeps the warehouse, the job site and the waypoints inside the visible map.
+function fitRoute(){const leafletMap=map.value?.leafletObject;if(leafletMap&&path.value.length>1)leafletMap.fitBounds(path.value,{padding:[32,32]});}
+function resetPath(){if(locked.value)return;points.value=origin.value&&destination.value?[{...origin.value.centerPoint},{...destination.value.centerPoint}]:[];confirmed.value=false;nextTick(fitRoute);}
 function addPoint(event){if(locked.value||points.value.length<2||points.value.length>=500)return;points.value.splice(points.value.length-1,0,{latitude:Number(event.latlng.lat.toFixed(6)),longitude:Number(event.latlng.lng.toFixed(6))});confirmed.value=false;}
 watch(originId,resetPath);
 watch(()=>route.params.id,async()=>{
@@ -60,16 +63,26 @@ async function depart(){
 </script>
 <template>
  <main class="departure-page p-4" :aria-busy="saving||loading">
-  <router-link :to="{name:'ordering-dispatch-guide',params:{id:route.params.id}}">{{t('departure.back')}}</router-link>
+  <router-link v-slot="{navigate}" custom :to="{name:'ordering-dispatch-guide',params:{id:route.params.id}}">
+   <pv-button :label="t('departure.back')" icon="pi pi-arrow-left" severity="secondary" text class="mb-2" @click="navigate" />
+  </router-link>
   <h1>{{t('departure.title')}}</h1><p>{{t('departure.description')}}</p>
   <p v-if="error" class="error" role="alert">{{t(`departure.${error}`)}}</p>
   <p v-if="loading" role="status">{{t('common.loading')}}</p>
-  <p v-if="success" role="status">{{t('departure.started')}}</p>
-  <pv-button :label="t('departure.reload')" :disabled="saving||loading" @click="load" />
+  <pv-button :label="t('departure.reload')" icon="pi pi-refresh" severity="secondary" outlined :disabled="saving||loading" @click="load" />
   <template v-if="data&&!loading">
-   <p>{{t('departure.gps')}}: {{data.gpsDeviceId||t('departure.noGps')}}</p>
-   <p v-if="data.routeId&&!pending">{{t('departure.existing',{id:data.routeId})}}</p>
-   <router-link v-if="data.routeId" :to="{path:'/transporte',query:{route:data.routeId}}">{{t('departure.tracking')}}</router-link>
+   <section v-if="data.routeId&&!pending" class="started" :role="success?'status':null">
+    <h2><i class="pi pi-check-circle" /> {{t(success?'departure.started':'departure.existing')}}</h2>
+    <dl>
+     <dt>{{t('departure.gps')}}</dt><dd>{{data.gpsDeviceId||t('departure.noGps')}}</dd>
+     <template v-if="origin"><dt>{{t('departure.origin')}}</dt><dd>{{origin.name}}</dd></template>
+     <dt>{{t('departure.destination')}}</dt><dd>{{data.destination?.name}}</dd>
+    </dl>
+    <router-link v-slot="{navigate}" custom :to="{path:'/transporte',query:{route:data.routeId}}">
+     <pv-button :label="t('departure.tracking')" icon="pi pi-map-marker" class="btn-primary" @click="navigate" />
+    </router-link>
+   </section>
+   <p v-else>{{t('departure.gps')}}: {{data.gpsDeviceId||t('departure.noGps')}}</p>
    <p v-if="!data.canPlan&&!data.routeId">{{t('departure.requirements')}}</p>
    <p v-if="!data.origins.length||!data.destination">{{t('departure.geofencesRequired')}}</p>
    <p v-if="pending" role="status">{{t('departure.pending')}}</p>
@@ -81,22 +94,26 @@ async function depart(){
      <label for="departure-eta">{{t('departure.eta')}}</label><input id="departure-eta" v-model="eta" type="datetime-local" required class="p-inputtext" />
      <p>{{t('departure.pathHint')}}</p>
      <div class="map" v-if="origin">
-      <l-map :center="center" :zoom="12" :use-global-leaflet="false" @click="addPoint">
+      <l-map ref="map" :center="center" :zoom="12" :use-global-leaflet="false" @ready="fitRoute" @click="addPoint">
        <l-tile-layer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="© OpenStreetMap contributors" />
        <l-polyline :lat-lngs="path" color="#1b3a5c" />
        <l-circle :lat-lng="center" :radius="origin.radiusMeters" :interactive="false" color="#1b3a5c" />
        <l-circle v-if="destination" :lat-lng="[destination.centerPoint.latitude,destination.centerPoint.longitude]" :radius="destination.radiusMeters" :interactive="false" color="#d38616" />
       </l-map>
      </div>
-     <pv-button type="button" :label="t('departure.resetPath')" @click="resetPath" />
+     <pv-button type="button" :label="t('departure.resetPath')" icon="pi pi-replay" severity="secondary" outlined class="reset-path" @click="resetPath" />
      <p>{{t('departure.points',{count:points.length})}}</p>
      <label><input v-model="confirmed" type="checkbox" required /> {{t('departure.confirm')}}</label>
     </fieldset>
-    <pv-button type="submit" :label="t(pending?'departure.retry':'departure.submit')" :loading="saving" :disabled="saving||(!pending&&!confirmed)" />
+    <pv-button type="submit" :label="t(pending?'departure.retry':'departure.submit')" icon="pi pi-truck" class="btn-primary" :loading="saving" :disabled="saving||(!pending&&!confirmed)" />
    </form>
   </template>
  </main>
 </template>
 <style scoped>
 .departure-page{max-width:72rem;margin:auto}.fields{display:grid;gap:.8rem;border:0;padding:1rem 0}.map{height:24rem;width:100%;border:1px solid #abb8c6}.error{color:var(--color-error);padding:.8rem}
+.reset-path{justify-self:start}
+.started{border:1px solid var(--color-border);border-left:.25rem solid var(--color-success);border-radius:.75rem;padding:1.25rem;margin-top:1rem}
+.started h2{font-size:1.15rem;margin-top:0}.started .pi-check-circle{color:var(--color-success)}
+.started dl{display:grid;grid-template-columns:minmax(8rem,1fr) 2fr;gap:.5rem;margin:1rem 0}.started dd{margin:0}
 </style>
