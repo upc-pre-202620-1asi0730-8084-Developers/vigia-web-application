@@ -1111,7 +1111,7 @@
     "reload": "Refresh",
     "gps": "GPS device",
     "noGps": "Not paired",
-    "existing": "Registered trip: {id}",
+    "existing": "This dispatch already has a transfer in progress.",
     "tracking": "View tracking",
     "requirements": "An issued guide, current conforming weighing and GPS-paired vehicle are required.",
     "geofencesRequired": "Register the warehouse and destination site geofences.",
