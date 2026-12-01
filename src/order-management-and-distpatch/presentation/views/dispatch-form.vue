@@ -18,9 +18,22 @@ const error = ref('');
 const created = ref(false);
 onBeforeRouteLeave(() => !saving.value);
 
+/**
+ * Current date ("yyyy-MM-dd") and time ("HH:mm") in the user's time zone.
+ * @returns {{date: string, time: string}}
+ */
+const localNow = () => {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone: iam.currentTimezone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  }).formatToParts(new Date()).map(part => [part.type, part.value]));
+  return {date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}`};
+};
+const now = localNow();
+const today = now.date;
+
 const steps = ['information', 'materials', 'transportation', 'confirmation'];
 const form = ref({
-  projectName: '', relatedOrderId: null, departureDate: '', estimatedTime: '',
+  projectName: '', relatedOrderId: null, departureDate: now.date, estimatedTime: now.time,
   dispatchType: DISPATCH_TYPE.DEPARTURE_TO_WORK, priority: DISPATCH_PRIORITY.AVERAGE, observations: ''
 });
 
@@ -40,6 +53,11 @@ const saveDispatch = async () => {
   if (saving.value || created.value || store.ordersLoading) return;
   if (selectedOrder.value?.status !== ORDER_STATUS.APPROVED || !form.value.departureDate || !form.value.estimatedTime) {
     error.value = 'dispatches.new.validationError'; return;
+  }
+  const current = localNow();
+  if (form.value.departureDate < current.date ||
+      (form.value.departureDate === current.date && form.value.estimatedTime < current.time)) {
+    error.value = 'dispatches.new.pastDepartureError'; return;
   }
   saving.value = true;
   error.value = '';
@@ -90,7 +108,7 @@ const navigateBack = () => {
       </div>
       <div class="field mb-3">
         <label for="date">{{ t('dispatches.new.departureDate') }} *</label>
-        <pv-input-text id="date" v-model="form.departureDate" type="date" required class="w-full" />
+        <pv-input-text id="date" v-model="form.departureDate" type="date" :min="today" required class="w-full" />
       </div>
       <div class="field mb-3">
         <label for="time">{{ t('dispatches.new.estimatedTime') }} *</label>
