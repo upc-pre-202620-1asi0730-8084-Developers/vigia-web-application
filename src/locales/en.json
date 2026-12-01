@@ -1066,7 +1066,8 @@
       "NOT_EVALUATED": "Not evaluated",
       "WITHIN_TOLERANCE": "Within tolerance",
       "OUTSIDE_TOLERANCE": "Outside tolerance"
-    }
+    },
+    "selectVehicle": "Select a vehicle"
   },
   "guide": {
     "title": "Dispatch guide",

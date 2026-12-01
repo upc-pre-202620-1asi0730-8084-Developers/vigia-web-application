@@ -1066,7 +1066,8 @@
       "NOT_EVALUATED": "Sin comparación",
       "WITHIN_TOLERANCE": "Dentro de tolerancia",
       "OUTSIDE_TOLERANCE": "Fuera de tolerancia"
-    }
+    },
+    "selectVehicle": "Selecciona un vehículo"
   },
   "guide": {
     "title": "Guía de despacho",
