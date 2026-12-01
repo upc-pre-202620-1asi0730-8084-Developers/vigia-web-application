@@ -920,6 +920,22 @@
       "received": "Nuevos pedidos recibidos: {count}. Revisa los pedidos pendientes.",
       "awaiting": "Pedido enviado. Pendiente de revisión del almacén.",
       "acknowledged": "Pedido recibido por el almacén."
+    },
+    "timeline": {
+      "titles": {
+        "created": "Solicitud creada",
+        "fileAttached": "Archivo adjuntado",
+        "underReview": "En revisión",
+        "approved": "Aprobada",
+        "rejected": "Rechazada"
+      },
+      "descriptions": {
+        "created": "La solicitud {code} se creó para {project}.",
+        "fileAttached": "Se adjuntó el archivo {name} a la solicitud.",
+        "underReview": "El área de almacén está revisando la solicitud.",
+        "approved": "La solicitud fue aprobada.",
+        "rejected": "La solicitud fue rechazada."
+      }
     }
   },
   "dispatches": {

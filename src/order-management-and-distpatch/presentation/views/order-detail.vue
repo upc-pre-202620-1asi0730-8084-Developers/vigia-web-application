@@ -6,6 +6,7 @@ import useOrderManagementStore from "../../application/order-management.store.js
 import {Order} from "../../domain/model/order.entity.js";
 import {ORDER_STATUS, orderPrioritySeverity, orderStatusSeverity} from "../../domain/order-status.js";
 import useIamStore from '../../../iam/application/iam.store.js';
+import {formatTimelineDate, translateTimelineDescription, translateTimelineTitle} from "../../domain/order-timeline.js";
 
 const {t} = useI18n();
 const route = useRoute();
@@ -21,6 +22,7 @@ let loadVersion = 0;
 const canReview = computed(() => ready.value && ['ADMIN', 'WAREHOUSE_MANAGER'].includes(iam.currentRole) &&
     ['PENDING', 'UNDER_REVIEW'].includes(order.value?.status));
 const {updateOrder} = store;
+const timeZone = computed(() => iam.currentTimezone);
 
 const order = computed(() => store.getOrderById(route.params.id));
 
@@ -132,9 +134,9 @@ const navigateBack = () => {
       <h3 class="mt-4">{{ t('orders.detail.history') }}</h3>
       <pv-timeline :value="order.timeline">
         <template #content="slotProps">
-          <strong>{{ slotProps.item.title }}</strong>
-          <p class="m-0">{{ slotProps.item.description }}</p>
-          <small>{{ slotProps.item.user }} · {{ slotProps.item.date }}</small>
+          <strong>{{ translateTimelineTitle(slotProps.item.title, t) }}</strong>
+          <p class="m-0">{{ translateTimelineDescription(slotProps.item.description, t) }}</p>
+          <small>{{ slotProps.item.user }} · {{ formatTimelineDate(slotProps.item.date, timeZone) }}</small>
         </template>
       </pv-timeline>
     </div>

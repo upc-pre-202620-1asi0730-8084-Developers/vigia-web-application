@@ -15,6 +15,7 @@ export const useIamStore = defineStore('iam', () => {
     const currentUserId = computed(() => session.value?.user?.id ?? null);
     const currentUsername = computed(() => session.value?.user?.fullName || '');
     const companyId = computed(() => session.value?.user?.companyId || '');
+    const currentTimezone = computed(() => session.value?.user?.timezone || 'America/Lima');
     const allowedRoles = computed(() => session.value?.user?.allowedRoles || []);
     const testUsers = computed(() => allowedRoles.value.map(role => ({
         userId: currentUserId.value, name: currentUsername.value, role, label: `roles.${role}`
@@ -78,7 +79,7 @@ export const useIamStore = defineStore('iam', () => {
         }
     }
 
-    return {currentRole, companyId, currentUsername, currentUserId, currentToken, isSignedIn,
+    return {currentRole, companyId, currentTimezone, currentUsername, currentUserId, currentToken, isSignedIn,
         allowedRoles, testUsers, error, signingIn, setRole, signIn, signUp, signOut, updateCurrentUser};
 });
 
