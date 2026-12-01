@@ -62,7 +62,8 @@ const useOrderManagementStore = defineStore('orderManagement', () => {
     const pendingCount = computed(() => orders.value.filter(o => o.status === ORDER_STATUS.PENDING).length);
     const approvedCount = computed(() => orders.value.filter(o => o.status === ORDER_STATUS.APPROVED).length);
     const underReviewCount = computed(() => orders.value.filter(o => o.status === ORDER_STATUS.UNDER_REVIEW).length);
-    const urgentCount = computed(() => orders.value.filter(o => o.priority === 'HIGH').length);
+    const urgentCount = computed(() => orders.value.filter(o =>
+        o.priority === 'HIGH' && ['PENDING', 'UNDER_REVIEW'].includes(o.status)).length);
 
     /** Number of dispatches by status. */
     const inPreparationCount = computed(() => dispatches.value.filter(d => d.status === DISPATCH_STATUS.IN_PREPARATION).length);
