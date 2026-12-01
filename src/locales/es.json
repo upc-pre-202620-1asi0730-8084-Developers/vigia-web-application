@@ -1007,7 +1007,8 @@
         "materials": "Materiales",
         "transportation": "Transporte",
         "confirmation": "Confirmación"
-      }
+      },
+      "pastDepartureError": "La fecha y hora de salida no pueden ser anteriores al momento actual."
     }
   },
   "iam": {

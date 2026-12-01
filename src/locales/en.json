@@ -1007,7 +1007,8 @@
         "materials": "Materials",
         "transportation": "Transportation",
         "confirmation": "Confirmation"
-      }
+      },
+      "pastDepartureError": "The departure date and time cannot be earlier than now."
     }
   },
   "iam": {
