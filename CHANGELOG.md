@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-11-30
+
+### Changed
+- Sign-in and sign-up use a centered layout without the application menu.
+- Weighing, delivery guide, departure and tracking actions are shown as buttons, with the departure confirmation as the main action.
+- Order decisions are confirmed with a notification instead of a line above the detail.
+- The tracking view identifies trips by their dispatch and keeps plates and statuses on one line.
+
+### Fixed
+- Order history titles and descriptions follow the selected language and show times in the user's time zone.
+- The urgent counter only includes pending and under review orders.
+- A new dispatch starts with the current date and time and cannot be scheduled earlier than now.
+- The departure map shows both the warehouse and the job site, and the departure view no longer keeps the data of the previously opened dispatch.
+
 ## [2.2.1] - 2026-11-30
 
 ### Fixed
