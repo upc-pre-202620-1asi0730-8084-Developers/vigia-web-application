@@ -34,6 +34,7 @@ watch(originId,resetPath);
 watch(()=>route.params.id,async()=>{
  data.value=null;success.value=false;pending.value=readDeparture(sessionStorage,key.value);
  if(pending.value){originId.value=pending.value.originGeofenceId;points.value=pending.value.plannedPath;eta.value=new Date(Date.parse(pending.value.estimatedArrival)-new Date(pending.value.estimatedArrival).getTimezoneOffset()*60000).toISOString().slice(0,16);confirmed.value=true;}
+ else{originId.value=null;points.value=[];eta.value='';confirmed.value=false;}
  await load();
 },{immediate:true});
 async function depart(){
