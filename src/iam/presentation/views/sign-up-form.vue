@@ -1,9 +1,10 @@
 <script setup>
 import useIamStore from "../../application/iam.store.js";
-import {reactive} from "vue";
+import {computed, reactive, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import {SignUpCommand} from "../../domain/sign-up.command.js";
 import {useRouter} from "vue-router";
+import AuthCard from "../components/auth-card.vue";
 
 const {t} = useI18n();
 const router = useRouter();
@@ -13,13 +14,23 @@ const {signUp} = store;
 const form = reactive({
   username: '',
   password: ''
-})
+});
+const touched = reactive({
+  username: false,
+  password: false
+});
+const submitted = ref(false);
+
+const showUsernameError = computed(() => (touched.username || submitted.value) && !form.username.trim());
+const showPasswordError = computed(() => (touched.password || submitted.value) && !form.password);
+
 /**
  * Performs the sign-up action by creating a SignUpCommand
  * with the provided username and password and then calling
  * the signUp method from the store.
  */
 function performSignUp() {
+  submitted.value = true;
   if (store.signingIn || !form.username.trim() || !form.password) return;
   let signUpCommand = new SignUpCommand(form);
   signUp(signUpCommand, router);
@@ -27,37 +38,63 @@ function performSignUp() {
 </script>
 
 <template>
-  <div>
-    <h1>{{ t('iam.signUp.title') }}</h1>
-  </div>
-  <p class="p-fluid mb-5">{{ t('iam.signUp.subtitle') }}</p>
-  <div>
-    <form :aria-busy="store.signingIn" @submit.prevent="performSignUp">
-      <p v-if="store.error" role="alert" class="p-invalid">{{ t(store.error) }}</p>
-      <div class="p-fluid">
-        <div class="field mt-5">
-          <pv-float-label>
-            <label for="username">{{ t('iam.usernameLabel') }}</label>
-            <pv-input-text id="username" v-model="form.username" required autocomplete="username" :aria-invalid="!form.username" :aria-describedby="!form.username ? 'username-required' : undefined" :class="{'p-invalid': !form.username}"/>
-            <small id="username-required" v-if="!form.username" class="p-invalid">{{ t('iam.usernameRequired') }}</small>
-          </pv-float-label>
-        </div>
-        <div class="p-field mt-5">
-          <pv-float-label>
-            <label for="password">{{ t('iam.passwordLabel') }}</label>
-            <pv-input-text id="password" v-model="form.password" required :aria-invalid="!form.password" :aria-describedby="!form.password ? 'password-required' : undefined" autocomplete="new-password" :class="{'p-invalid': !form.password}" type="password"/>
-            <small id="password-required" v-if="!form.password" class="p-invalid">{{ t('iam.passwordRequired') }}</small>
-          </pv-float-label>
-        </div>
-        <div class="p-field mt-5">
-          <pv-button type="submit" :loading="store.signingIn" :disabled="store.signingIn">{{ t('nav.signUp') }}</pv-button>
-          <router-link to="/iam/sign-in">{{ t('nav.signIn') }}</router-link>
-        </div>
+  <AuthCard :title="t('iam.signUp.title')" :subtitle="t('iam.signUp.subtitle')">
+    <form class="auth-form" :aria-busy="store.signingIn" novalidate @submit.prevent="performSignUp">
+      <p v-if="store.error" role="alert" class="auth-server-error">
+        <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+        <span>{{ t(store.error) }}</span>
+      </p>
+
+      <div class="auth-field">
+        <label for="username" class="auth-label">{{ t('iam.usernameLabel') }}</label>
+        <pv-icon-field>
+          <pv-input-icon class="pi pi-user" aria-hidden="true" />
+          <pv-input-text
+            id="username"
+            v-model="form.username"
+            required
+            autocomplete="username"
+            class="w-full"
+            :aria-invalid="showUsernameError"
+            :aria-describedby="showUsernameError ? 'username-required' : undefined"
+            :class="{'p-invalid': showUsernameError}"
+            @blur="touched.username = true"
+          />
+        </pv-icon-field>
+        <small id="username-required" v-if="showUsernameError" class="auth-error-msg">{{ t('iam.usernameRequired') }}</small>
+      </div>
+
+      <div class="auth-field">
+        <label for="password" class="auth-label">{{ t('iam.passwordLabel') }}</label>
+        <pv-icon-field>
+          <pv-input-icon class="pi pi-lock" aria-hidden="true" />
+          <pv-input-text
+            id="password"
+            v-model="form.password"
+            required
+            type="password"
+            autocomplete="new-password"
+            class="w-full"
+            :aria-invalid="showPasswordError"
+            :aria-describedby="showPasswordError ? 'password-required' : undefined"
+            :class="{'p-invalid': showPasswordError}"
+            @blur="touched.password = true"
+          />
+        </pv-icon-field>
+        <small id="password-required" v-if="showPasswordError" class="auth-error-msg">{{ t('iam.passwordRequired') }}</small>
+      </div>
+
+      <pv-button
+        type="submit"
+        class="btn-accent auth-submit-btn"
+        :label="t('nav.signUp')"
+        :loading="store.signingIn"
+        :disabled="store.signingIn"
+      />
+
+      <div class="auth-switch">
+        <router-link to="/iam/sign-in" class="auth-switch-link">{{ t('nav.signIn') }}</router-link>
       </div>
     </form>
-  </div>
+  </AuthCard>
 </template>
-
-<style scoped>
-
-</style>
