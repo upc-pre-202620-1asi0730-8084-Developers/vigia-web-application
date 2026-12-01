@@ -116,6 +116,13 @@ const announceAlerts = alerts => {
   }));
 };
 
+/**
+ * Shows the dispatch the way the dispatches list does (DS-1) instead of the raw id.
+ * @param {string|number} dispatchId
+ * @returns {string}
+ */
+const dispatchLabel = dispatchId => /^\d+$/.test(String(dispatchId)) ? `DS-${dispatchId}` : String(dispatchId ?? '');
+
 /** @param {string} mode - SIMULATION_MODE. */
 const simulate = mode => run(() => reportPosition(selectedRoute.value, mode), announceAlerts);
 const simulateSignalLost = () => run(() => reportSignalLost(selectedRoute.value), alert => announceAlerts([alert]));
@@ -126,7 +133,7 @@ const notifySite = alertId => run(() => notifyDestinationSite(selectedRoute.valu
 
 <template>
   <div class="transit-tracking">
-    <pv-button :label="t('departure.reload')" :loading="refreshing" :disabled="refreshing||isBusy" @click="refresh" />
+    <pv-button :label="t('departure.reload')" icon="pi pi-refresh" severity="secondary" outlined class="mb-3" :loading="refreshing" :disabled="refreshing||isBusy" @click="refresh" />
     <p v-if="errors.length" role="alert">{{t('departure.trackingError')}}</p>
     <div class="grid mb-3">
       <div class="col-12 md:col-3"><div class="kpi-card"><i class="pi pi-send mr-2" />{{ t('transit.kpi.active') }}<h2 class="m-0 mt-2">{{ activeCount }}</h2></div></div>
@@ -150,19 +157,18 @@ const notifySite = alertId => run(() => notifyDestinationSite(selectedRoute.valu
                 class="p-datatable-sm"
             >
               <template #empty>{{ t('transit.list.empty') }}</template>
-              <pv-column :header="t('transit.table.route')">
-                <template #body="{data}">
-                  <div class="font-bold">{{ data.id }}</div>
-                  <small class="text-secondary">{{ data.dispatchId }}</small>
-                </template>
+              <pv-column :header="t('transit.table.dispatch')">
+                <template #body="{data}"><span class="font-bold nowrap">{{ dispatchLabel(data.dispatchId) }}</span></template>
               </pv-column>
-              <pv-column field="vehiclePlate" :header="t('transit.table.truck')" />
+              <pv-column :header="t('transit.table.truck')">
+                <template #body="{data}"><span class="nowrap">{{ data.vehiclePlate }}</span></template>
+              </pv-column>
               <pv-column :header="t('transit.table.destination')">
                 <template #body="{data}">{{ data.destination.name }}</template>
               </pv-column>
               <pv-column :header="t('transit.table.status')">
                 <template #body="{data}">
-                  <pv-tag :value="t(`transit.status.${data.status}`)" :severity="routeStatusSeverity(data.status)" />
+                  <pv-tag :value="t(`transit.status.${data.status}`)" :severity="routeStatusSeverity(data.status)" class="nowrap" />
                 </template>
               </pv-column>
               <pv-column :header="t('transit.table.lastUpdate')">
@@ -181,9 +187,9 @@ const notifySite = alertId => run(() => notifyDestinationSite(selectedRoute.valu
             <template v-else>
               <div class="route-header mb-3">
                 <div class="flex align-items-center gap-2 mb-2">
-                  <span class="route-id">{{ selectedRoute.id }}</span>
+                  <span class="route-id">{{ dispatchLabel(selectedRoute.dispatchId) }}</span>
                   <pv-tag :value="t(`transit.status.${selectedRoute.status}`)" :severity="routeStatusSeverity(selectedRoute.status)" />
-                  <span class="text-secondary">· {{ selectedRoute.dispatchId }} · {{ selectedRoute.vehiclePlate }}</span>
+                  <span class="text-secondary">· {{ selectedRoute.vehiclePlate }}</span>
                 </div>
                 <p>{{t(selectedRoute.trackingSource==='DEVICE'?'departure.deviceTracking':'departure.legacyTracking')}} <span v-if="selectedRoute.gpsDeviceId">· {{selectedRoute.gpsDeviceId}}</span></p>
                 <div class="grid summary">
@@ -312,6 +318,10 @@ const notifySite = alertId => run(() => notifyDestinationSite(selectedRoute.valu
 
 .text-secondary {
   color: var(--color-text-secondary);
+}
+
+.nowrap {
+  white-space: nowrap;
 }
 
 .route-id {
