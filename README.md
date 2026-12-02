@@ -104,20 +104,38 @@ Switch the active role with the **Active role** selector (top bar or sidebar). E
 ## Running the Project
 
 ### Prerequisites
-- Node.js + npm installed (use versions compatible with Vite 8).
+- Install Node.js 22.12+ or Node.js 24 LTS and npm, compatible with the Vite version used by this project.
+- Start the backend and its dedicated MySQL database using the backend README. Local operation does not require helper scripts from a `scripts` directory.
 
-### 1) Install dependencies
-```bash
-npm install
+### 1) Clone and install dependencies
+```powershell
+git clone https://github.com/upc-pre-202620-1asi0730-8084-Developers/vigia-web-application.git
+cd vigia-web-application
+npm ci
 ```
 
-### 2) Start the app with the real backend
-```bash
-npm run dev
-```
-First start MySQL and run `.\scripts\start-local.ps1` from `vigia-platform`. Then open http://localhost:5173. In development, `/api/v1` is proxied to `http://localhost:5125` and the in-memory API is disabled. Sign in with a local account listed in the backend's `.local/access.json`, or register a site-manager account. Passwords are hashed on the server; API calls carry the bearer token issued at sign-in. Signing out clears the browser session.
+### 2) Configure and start the app with the real backend
 
-Use `VITE_BACKEND_URL` in `.env.development.local` if the backend listens elsewhere. The backend startup script creates a separate `vigia_local_integration` database; it does not migrate your existing `EnsureCreated()` database.
+Create `.env.development.local` in the repository root with the following values, adjusting the backend port if necessary:
+
+```dotenv
+VITE_BACKEND_URL="http://localhost:5125"
+VITE_LEARNING_PLATFORM_API_URL="/api/v1"
+VITE_VIGIA_API_URL="/api/v1"
+VITE_USE_IN_MEMORY_API="false"
+```
+
+Start the frontend:
+
+```powershell
+npm run dev -- --port 5173 --strictPort
+```
+
+Open `http://localhost:5173`. If 5173 is occupied by another project, choose an available port, for example `npm run dev -- --port 5174 --strictPort`, and use the URL printed by Vite. Restart Vite after changing environment files. The `/api/v1` proxy uses `VITE_BACKEND_URL`; it must match the running backend.
+
+For a local demonstration, enable the backend's optional demo setup as explained in its README. Sign in as `admin.local`, `warehouse.local` or `site.local` with the demonstration password you configured there. The manual setup does not generate `.local/access.json`. Self-registration creates a site-manager account, not an administrator. Passwords are hashed on the server; authenticated API calls carry the token issued at sign-in.
+
+Use a database dedicated to Vigia and distinct ports when other personal projects are running on the same computer. Do not replace their database settings or stop their services to follow this guide.
 
 ### 3) Legacy standalone mock API
 The original mock server remains available for inspecting the old demo dataset:
@@ -131,7 +149,7 @@ The following command checks the legacy mock API only:
 ```bash
 node test-e2e.js
 ```
-For the real API, follow `scripts/verify-local.py` and `tests/VigiaPlatform.IntegrationChecks` in the backend repository. Those checks exercise actual MySQL persistence and authorization.
+For the real API, follow the backend README, check its `/health` endpoint and use Scalar for authenticated verification. Automated local verification helpers and their results are maintained outside version control.
 
 ### 5) Build for production
 ```bash
@@ -218,15 +236,15 @@ Warehouse/admin users can open **Dispatches → View weighing** to assign an exi
 
 The form is available only in `IN_PREPARATION` with an assigned vehicle; other states expose history. Each submission includes a UUID saved with its exact payload in session storage, scoped by account and dispatch. Ambiguous failures retain and lock that payload across reloads; **Retry the same weighing** reuses the UUID rather than recording another measurement. A successful write is distinguished from a failed subsequent history refresh. HTTP conflicts require refreshing before another submission.
 
-Requires the backend `feature/dispatch-weighing` endpoints and `AddDispatchNetWeighings` migration. Run `node --test scripts/verify-weighing.test.mjs` and `npm run build`. Local browser verification covered vehicle assignment, inclusive tolerance, out-of-tolerance review, zero tolerance, history after reload, changed-vehicle invalidation, ES/EN, closed dispatch, missing dispatch and an actual response lost after persistence followed by an idempotent retry (one stored measurement). Azure validation and deployment remain part of the release checklist; guide issuance and departure authorization are available through the delivery-guide view.
+Requires the backend `feature/dispatch-weighing` endpoints and `AddDispatchNetWeighings` migration. Run `npm run build`. Local browser verification covered vehicle assignment, inclusive tolerance, out-of-tolerance review, zero tolerance, history after reload, changed-vehicle invalidation, ES/EN, closed dispatch, missing dispatch and an actual response lost after persistence followed by an idempotent retry (one stored measurement). Azure validation and deployment remain part of the release checklist; guide issuance and departure authorization are available through the delivery-guide view.
 
 Warehouse/admin can open the delivery guide from Dispatches or the weighing view. A current weighing within tolerance and an assigned vehicle are required. Enter the driver and carrier, then issue the guide and authorize departure. The server supplies the immutable cargo snapshot, guide number and operator. The guide view preserves the exact request across ambiguous failures and reloads so retrying does not issue another guide.
 
-After issuance, load, vehicle and new weighing controls are locked. Register departure only when the vehicle actually leaves; the API verifies authorization before changing the status to `IN_TRANSIT`. The resident confirms receipt later through the separate reception workflow. Requires `AddDispatchDeliveryGuides`; run `node --test scripts/verify-weighing.test.mjs scripts/verify-guide.test.mjs` and `npm run build`.
+After issuance, load, vehicle and new weighing controls are locked. Register departure only when the vehicle actually leaves; the API verifies authorization before changing the status to `IN_TRANSIT`. The resident confirms receipt later through the separate reception workflow. Requires `AddDispatchDeliveryGuides`; run `npm run build`.
 
 Fleet registration and GPS pairing use fresh server state, bounded requests and locked submission controls. If vehicle registration succeeds but its optional GPS is occupied, the vehicle stays registered and the interface identifies the owning plate. Ambiguous vehicle/GPS writes query server state before reporting success. Validation and conflict messages are localized in English and Spanish.
 
-Geofences select job sites from the real project catalog. For a warehouse, enter a stable code and its name instead of choosing a demonstration property. Select the circular center and a radius of 10 to 50,000 meters that covers the whole property. Duplicate company/site registration is rejected. Requires the backend `AddGeofenceSiteRegistrations` migration; run `node --test scripts/verify-fleet.test.mjs scripts/verify-weighing.test.mjs scripts/verify-guide.test.mjs` and `npm run build`. GPS timestamp ordering and active transit-route integration use the departure flow below.
+Geofences select job sites from the real project catalog. For a warehouse, enter a stable code and its name instead of choosing a demonstration property. Select the circular center and a radius of 10 to 50,000 meters that covers the whole property. Duplicate company/site registration is rejected. Requires the backend `AddGeofenceSiteRegistrations` migration; run `npm run build`. GPS timestamp ordering and active transit-route integration use the departure flow below.
 
 ## Start a trip and follow its GPS
 
@@ -234,8 +252,4 @@ After issuing a delivery guide, warehouse/admin opens **Register departure** and
 
 The confirmation links to the created route in **Transportation → Transit tracking**. Tracking refreshes on entry, every 15 seconds while visible, and on demand; a failed refresh retains the last received information with an error. Device-bound and historical routes are distinguished. The simulator is available only in the in-memory demo mode, never as a substitute for real API GPS ingestion. A closed trip remains historical even if its dispatch is still shown as in transit.
 
-The destination resident sees upcoming arrivals for assigned projects, refreshed every 15 seconds with an in-app announcement. Receipt comparison/confirmation remains the separate reception workflow. Requires backend `AddDispatchTripsAndPositionOrdering`; run `node --test scripts/verify-departure.test.mjs scripts/verify-fleet.test.mjs scripts/verify-guide.test.mjs scripts/verify-weighing.test.mjs` and `npm run build`. No new cloud release is implied by local verification.
-
-Row13 verifies frontend boundaries with `node --test scripts/verify-integration-contracts.test.mjs scripts/verify-case-contracts.test.mjs`. Case conversion preserves the reception ID, case number and closure metadata supplied by the API, alongside its dispatch ID. `docs/reviews/integration-contracts-review.json` records the actual local integration findings and the separate A01/A02/A03 handoff. It does not certify receipt authorization, dispatch closure or stored photo upload; these remain acceptance gates before the final release.
-
-Stored photographs and reception integration: [API contract and verification](docs/reviews/stored-photographs-contract.md).
+The destination resident sees upcoming arrivals for assigned projects, refreshed every 15 seconds with an in-app announcement. Receipt comparison/confirmation remains the separate reception workflow. Requires backend `AddDispatchTripsAndPositionOrdering`; run `npm run build`. No new cloud release is implied by local verification.
